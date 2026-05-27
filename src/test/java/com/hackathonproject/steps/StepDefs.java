@@ -30,12 +30,12 @@ public class StepDefs {
         log.info("On Practo Home: {}", BaseTest.getDriver().getTitle());
     }
 
-    // ---------- Scenario 1 ----------
+    // ---------- Scenario 1 : @Smoke @Search ----------
     @When("the user searches for {string} location and {string} service")
     public void searchHospital(String location, String service) throws InterruptedException {
         log.info("Searching for service: {} in location: {}", service, location);
         HomePage home = new HomePage(BaseTest.getDriver());
-        home.searchLocation(location);  // now a no-op, URL handled in searchService
+        home.searchLocation(location);
         home.searchService(service);
         try {
             ScreenshotUtil.takeScreenshot(BaseTest.getDriver(), "1_search_result");
@@ -58,7 +58,7 @@ public class StepDefs {
         soft.assertAll();
     }
 
-    // ---------- Scenario 2 ----------
+    // ---------- Scenario 2 : @Smoke @Navigation ----------
     @When("the user clicks on Lab Tests")
     public void clickLabTests() {
         log.info("Clicking on Lab Tests");
@@ -87,7 +87,7 @@ public class StepDefs {
         soft.assertAll();
     }
 
-    // ---------- Scenario 3 ----------
+    // ---------- Scenario 3 : @Smoke @FormValidation ----------
     @When("the user navigates to Corporate Wellness page")
     public void navigateCorporate() {
         log.info("Navigating to Corporate Wellness page");
@@ -106,7 +106,7 @@ public class StepDefs {
 
     @And("the user fills the form with name {string} organization {string} phone {string} email {string}")
     public void fillForm(String name, String org, String phone, String email) {
-        log.info("Filling form for: {} from {}", name, org);
+        log.info("Filling form - Name: {}, Org: {}, Phone: {}, Email: {}", name, org, phone, email);
         new CorporateWellnessPage(BaseTest.getDriver()).fillForm(name, org, phone, email);
         try {
             ScreenshotUtil.takeScreenshot(BaseTest.getDriver(), "3_corporate_form_filled");
@@ -115,17 +115,24 @@ public class StepDefs {
         }
     }
 
-    @Then("the submit button status is captured")
-    public void captureStatus() {
+    // ← Step text updated to match updated feature file
+    @Then("the submit button should be disabled")
+    public void verifySubmitButtonDisabled() {
         CorporateWellnessPage form = new CorporateWellnessPage(BaseTest.getDriver());
         boolean enabled = form.isSubmitEnabled();
         log.info("Submit Button Enabled: {}", enabled);
 
+        try {
+            ScreenshotUtil.takeScreenshot(BaseTest.getDriver(), "3_submit_button_state");
+        } catch (IOException e) {
+            log.error(e.getMessage());
+        }
+
         SoftAssert soft = new SoftAssert();
-        soft.assertNotNull(enabled, "Submit button state should not be null");
-        soft.assertFalse(enabled, "Submit button should be disabled for invalid form details");
+        // Explicit assertion — button MUST be disabled for invalid phone "8970657"
+        soft.assertFalse(enabled, "Submit button should be DISABLED when phone number is invalid (7 digits)");
         soft.assertAll();
 
-        if (enabled) log.info("Form submitted (simulated).");
+        log.info("Submit button disabled assertion passed — invalid phone correctly rejected");
     }
 }
